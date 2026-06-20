@@ -207,6 +207,9 @@ namespace dotSwitcher.UI
         {
             if (currentHotkeyType != HotKeyType.None)
             {
+                if (e.Type == KeyboardEventType.KeyUp)
+                    return;
+
                 var vk = e.KeyCode;
                 if (vk == Keys.Escape || vk == Keys.Back)
                 {
@@ -220,9 +223,9 @@ namespace dotSwitcher.UI
                     && vk != Keys.LControlKey && vk != Keys.RControlKey)
                 {
                     e.Handled = true;
+                    SetCurrentHotkeyInputText(e.ToString());
+                    currentHotkey = e;
                 }
-                SetCurrentHotkeyInputText(e.ToString());
-                currentHotkey = e;
             }
         }
         // TODO: refactor this (make HotkeyInput : TextBox)
@@ -315,6 +318,17 @@ namespace dotSwitcher.UI
         void ResetSettings()
         {
             settings.Reload();
+        }
+        void buttonResetSettings_Click(object sender, EventArgs e)
+        {
+            settings.SwitchHotkey = new KeyboardEventArgs(Keys.Pause, false);
+            settings.ConvertSelectionHotkey = new KeyboardEventArgs(Keys.Pause | Keys.Shift, false);
+            settings.SwitchLayoutHotkey = new KeyboardEventArgs(Keys.None, false);
+            settings.AutoStart = false;
+            settings.ShowTrayIcon = true;
+            settings.SmartSelection = true;
+            settings.SwitchDelay = 20;
+            UpdateUi();
         }
 
         /**
