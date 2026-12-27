@@ -25,6 +25,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace dotSwitcher.Switcher
@@ -151,14 +152,15 @@ namespace dotSwitcher.Switcher
 
             if (evtData.Equals(settings.SwitchHotkey))
             {
-                ConvertLast();
+                var selection = currentSelection.ToList();
+                RunAfterHook(() => ConvertLast(selection));
                 evtData.Handled = true;
                 return;
             }
 
             if (evtData.Equals(settings.ConvertSelectionHotkey))
             {
-                ConvertSelection();
+                RunAfterHook(ConvertSelection);
             }
 
             if (this.HaveTrackingKeys(evtData))
@@ -175,8 +177,31 @@ namespace dotSwitcher.Switcher
                 return;
             }
 
-            // default: 
+            // default:
             BeginNewSelection();
+        }
+
+        private void RunAfterHook(Func<Task> work)
+        {
+            var uiContext = SynchronizationContext.Current;
+            if (uiContext == null)
+            {
+                RunGuarded(work);
+                return;
+            }
+            uiContext.Post(_ => RunGuarded(work), null);
+        }
+
+        private async void RunGuarded(Func<Task> work)
+        {
+            try
+            {
+                await work();
+            }
+            catch (Exception ex)
+            {
+                OnError(ex);
+            }
         }
 
         private void OnError(Exception ex)
@@ -202,7 +227,7 @@ namespace dotSwitcher.Switcher
         }
         #endregion
 
-        private void ConvertSelection()
+        private Task ConvertSelection()
         {
             LowLevelAdapter.BackupClipboard();
             LowLevelAdapter.SendCopy();
@@ -210,10 +235,9 @@ namespace dotSwitcher.Switcher
             LowLevelAdapter.RestoreClipboard();
             if (String.IsNullOrEmpty(selection))
             {
-                return;
+                return Task.CompletedTask;
             }
 
-            
             LowLevelAdapter.ReleasePressedFnKeys();
 
             var keys = new List<Keys>(selection.Length);
@@ -222,36 +246,22 @@ namespace dotSwitcher.Switcher
                 keys.Add(LowLevelAdapter.ToKey(selection[i]));
             }
             LowLevelAdapter.SetNextKeyboardLayout();
-
-            foreach (var key in keys)
-            {
-                Debug.Write(key);
-                if (key != Keys.None)
-                {
-                    LowLevelAdapter.SendKeyPress(key, (key & Keys.Shift) != Keys.None);
-                }
-            }
-
+            LowLevelAdapter.SendKeyPresses(keys.Where(key => key != Keys.None));
+            return Task.CompletedTask;
         }
         private void SwitchLayout()
         {
             BeginNewSelection();
             LowLevelAdapter.SetNextKeyboardLayout();
         }
-        private void ConvertLast()
+        private async Task ConvertLast(List<KeyboardEventArgs> selection)
         {
             LowLevelAdapter.ReleasePressedFnKeys();
-            var selection = currentSelection.ToList();
-            var backspaces = Enumerable.Repeat<Keys>(Keys.Back, selection.Count);
-
-            foreach (var vkCode in backspaces) { LowLevelAdapter.SendKeyPress(vkCode, false); }
-            // Fix for skype
-            Thread.Sleep(settings.SwitchDelay);
             LowLevelAdapter.SetNextKeyboardLayout();
-            foreach (var data in selection)
-            {
-                LowLevelAdapter.SendKeyPress(data.KeyCode, data.Shift);
-            }
+            await Task.Delay(settings.SwitchDelay);
+            var backspaces = Enumerable.Repeat(Keys.Back, selection.Count);
+            var retyped = selection.Select(data => data.KeyCode | (data.Shift ? Keys.Shift : Keys.None));
+            LowLevelAdapter.SendKeyPresses(backspaces.Concat(retyped));
         }
 
         public void Dispose()

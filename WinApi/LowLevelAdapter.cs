@@ -55,22 +55,6 @@ namespace dotSwitcher.WinApi
             return (GetKeyState((int)keyCode) & 0x8000) == 0x8000;
         }
 
-        private static IntPtr GetFocusedHandle()
-        {
-            var threadId = GetCurrentThreadId();
-            var wndThreadId = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
-
-            if (threadId == wndThreadId)
-            {
-                return IntPtr.Zero;
-            }
-
-            AttachThreadInput(wndThreadId, threadId, true);
-            IntPtr focusedHandle = GetFocus();
-            AttachThreadInput(wndThreadId, threadId, false);
-            return focusedHandle;
-        }
-
         public static IntPtr GetCurrentLayout()
         {
             var wndThreadId = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
@@ -80,48 +64,9 @@ namespace dotSwitcher.WinApi
 
         public static void SetNextKeyboardLayout()
         {
-            IntPtr hWnd = IntPtr.Zero;
-            var threadId = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
-            var info = new GUITHREADINFO();
-            info.cbSize = Marshal.SizeOf(info);
-            var success = GetGUIThreadInfo(threadId, ref info);
-
-            // target = hwndCaret || hwndFocus || (AttachThreadInput + GetFocus) || hwndActive || GetForegroundWindow
-            var focusedHandle = GetFocusedHandle();
-            if (success)
-            {
-                if (info.hwndCaret != IntPtr.Zero)
-                {
-                    hWnd = info.hwndCaret;
-                }
-                else if (info.hwndFocus != IntPtr.Zero)
-                {
-                    hWnd = info.hwndFocus;
-                }
-                else if (focusedHandle != IntPtr.Zero)
-                {
-                    hWnd = focusedHandle;
-                }
-                else if (info.hwndActive != IntPtr.Zero)
-                {
-                    hWnd = info.hwndActive;
-                }
-            }
-            else
-            {
-                hWnd = focusedHandle;
-            }
-            if(hWnd == IntPtr.Zero) { hWnd = GetForegroundWindow();  }
-
-            //PostMessage(hWnd, WM_INPUTLANGCHANGEREQUEST, INPUTLANGCHANGE_FORWARD, HKL_NEXT);
-
-            var shiftDown = MakeKeyInput(Keys.LShiftKey, true);
-            var shiftUp = MakeKeyInput(Keys.LShiftKey, false);
-            var altDown = MakeKeyInput(Keys.LMenu, true);
-            var altUp = MakeKeyInput(Keys.LMenu, false);
-
-            SendInput(2, new INPUT[2] { altDown, shiftDown }, Marshal.SizeOf(typeof(INPUT)));
-            SendInput(2, new INPUT[2] { altUp, shiftUp }, Marshal.SizeOf(typeof(INPUT)));
+            var foregroundWindow = GetForegroundWindow();
+            if (foregroundWindow == IntPtr.Zero) { return; }
+            PostMessage(foregroundWindow, WM_INPUTLANGCHANGEREQUEST, (IntPtr)INPUTLANGCHANGE_FORWARD, (IntPtr)HKL_NEXT);
         }
 
         public static void SendCopy()
@@ -135,22 +80,20 @@ namespace dotSwitcher.WinApi
             SendInput(2, new INPUT[2] { ctrlUp, cUp }, Marshal.SizeOf(typeof(INPUT)));
         }
 
-        public static void SendKeyPress(Keys vkCode, bool shift = false)
+        public static void SendKeyPresses(IEnumerable<Keys> keys)
         {
-            var down = MakeKeyInput(vkCode, true);
-            var up = MakeKeyInput(vkCode, false);
-
-            if (shift)
+            var inputs = new List<INPUT>();
+            foreach (var key in keys)
             {
-                var shiftDown = MakeKeyInput(Keys.ShiftKey, true);
-                var shiftUp = MakeKeyInput(Keys.ShiftKey, false);
-                SendInput(4, new INPUT[4] { shiftDown, down, up, shiftUp }, Marshal.SizeOf(typeof(INPUT)));
+                var vkCode = key & Keys.KeyCode;
+                var shift = (key & Keys.Shift) != Keys.None;
+                if (shift) { inputs.Add(MakeKeyInput(Keys.ShiftKey, true)); }
+                inputs.Add(MakeKeyInput(vkCode, true));
+                inputs.Add(MakeKeyInput(vkCode, false));
+                if (shift) { inputs.Add(MakeKeyInput(Keys.ShiftKey, false)); }
             }
-            else
-            {
-                SendInput(2, new INPUT[2] { down, up }, Marshal.SizeOf(typeof(INPUT)));
-            }
-
+            if (inputs.Count == 0) { return; }
+            SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf(typeof(INPUT)));
         }
 
         public static void ReleasePressedFnKeys()
@@ -186,7 +129,7 @@ namespace dotSwitcher.WinApi
 
         public static void SendShowSettingsMessage()
         {
-            PostMessage((IntPtr)HWND_BROADCAST, WM_SHOW_SETTINGS, 0, 0);
+            PostMessage((IntPtr)HWND_BROADCAST, WM_SHOW_SETTINGS, IntPtr.Zero, IntPtr.Zero);
         }
 
 
