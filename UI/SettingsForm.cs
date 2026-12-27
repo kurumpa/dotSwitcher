@@ -205,6 +205,10 @@ namespace dotSwitcher.UI
         }
         void kbdHook_KeyboardEvent(object sender, KeyboardEventArgs e)
         {
+            if (e.Type == KeyboardEventType.KeyUp)
+            {
+                return;
+            }
             if (currentHotkeyType != HotKeyType.None)
             {
                 var vk = e.KeyCode;

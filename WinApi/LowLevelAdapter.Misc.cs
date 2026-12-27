@@ -46,13 +46,11 @@ namespace dotSwitcher.WinApi
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern IntPtr GetKeyboardLayout(uint WindowsThreadProcessID);
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        private static extern bool PostMessage(IntPtr hhwnd, uint msg, uint wparam, uint lparam);
+        private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern IntPtr LoadKeyboardLayout(string pwszKLID, uint Flags);
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         private static extern short GetKeyState(int keyCode);
-        [DllImport("user32.dll")]
-        private static extern IntPtr GetFocus();
         [DllImport("user32.dll")]
         private static extern int SendMessage(IntPtr hWnd, uint Msg, int wParam, StringBuilder lParam);
         [DllImport("user32.dll")]
@@ -63,19 +61,14 @@ namespace dotSwitcher.WinApi
         static extern int SendMessage(IntPtr hWnd, uint Msg, int wParam, int lParam);
         [DllImport("user32.dll", SetLastError = true)]
         private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-        [DllImport("kernel32.dll")]
-        private static extern uint GetCurrentThreadId();
-        [DllImport("user32.dll")]
-        private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
         [DllImport("user32.dll", SetLastError = true)]
         static extern UInt32 SendInput(UInt32 numberOfInputs, INPUT[] inputs, Int32 sizeOfInputStructure);
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO lpgui);
         [DllImport("user32.dll")]
         public static extern uint RegisterWindowMessage(string message);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern short VkKeyScanEx(char ch, IntPtr dwhkl);
+        [DllImport("user32.dll")]
+        private static extern uint GetClipboardSequenceNumber();
         #endregion
 
         public static uint WM_SHOW_SETTINGS = RegisterWindowMessage("WM_SHOW_SETTINGS");
@@ -167,19 +160,5 @@ namespace dotSwitcher.WinApi
         public UInt16 ParamH;
     }
     #pragma warning restore 649
-
-    public struct GUITHREADINFO
-    {
-        public int cbSize;
-        public int flags;
-        public IntPtr hwndActive;
-        public IntPtr hwndFocus;
-        public IntPtr hwndCapture;
-        public IntPtr hwndMenuOwner;
-        public IntPtr hwndMoveSize;
-        public IntPtr hwndCaret;
-        public System.Drawing.Rectangle rcCaret;
-    }
-
 
 }
