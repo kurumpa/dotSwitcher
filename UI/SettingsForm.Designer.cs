@@ -47,7 +47,6 @@
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.textBoxConvertHotkey = new System.Windows.Forms.TextBox();
             this.textBoxSwitchHotkey = new System.Windows.Forms.TextBox();
-            this.hotKeyBox1 = new dotSwitcher.UI.HotKeyBox();
             this.checkBoxSmartSelection = new System.Windows.Forms.CheckBox();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
@@ -167,7 +166,7 @@
             // 
             // textBoxSwitchLayoutHotkey
             // 
-            this.textBoxSwitchLayoutHotkey.Location = new System.Drawing.Point(981, 353);
+            this.textBoxSwitchLayoutHotkey.Location = new System.Drawing.Point(11, 214);
             this.textBoxSwitchLayoutHotkey.Margin = new System.Windows.Forms.Padding(6);
             this.textBoxSwitchLayoutHotkey.Name = "textBoxSwitchLayoutHotkey";
             this.textBoxSwitchLayoutHotkey.Size = new System.Drawing.Size(307, 29);
@@ -186,6 +185,9 @@
             // groupBox1
             // 
             this.groupBox1.Controls.Add(this.label5);
+            this.groupBox1.Controls.Add(this.textBoxSwitchHotkey);
+            this.groupBox1.Controls.Add(this.textBoxConvertHotkey);
+            this.groupBox1.Controls.Add(this.textBoxSwitchLayoutHotkey);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Controls.Add(this.label4);
             this.groupBox1.Controls.Add(this.label2);
@@ -219,7 +221,7 @@
             // 
             // textBoxConvertHotkey
             // 
-            this.textBoxConvertHotkey.Location = new System.Drawing.Point(997, 194);
+            this.textBoxConvertHotkey.Location = new System.Drawing.Point(11, 142);
             this.textBoxConvertHotkey.Margin = new System.Windows.Forms.Padding(6);
             this.textBoxConvertHotkey.Name = "textBoxConvertHotkey";
             this.textBoxConvertHotkey.Size = new System.Drawing.Size(307, 29);
@@ -227,20 +229,11 @@
             // 
             // textBoxSwitchHotkey
             // 
-            this.textBoxSwitchHotkey.Location = new System.Drawing.Point(997, 83);
+            this.textBoxSwitchHotkey.Location = new System.Drawing.Point(11, 70);
             this.textBoxSwitchHotkey.Margin = new System.Windows.Forms.Padding(6);
             this.textBoxSwitchHotkey.Name = "textBoxSwitchHotkey";
             this.textBoxSwitchHotkey.Size = new System.Drawing.Size(307, 29);
             this.textBoxSwitchHotkey.TabIndex = 21;
-            // 
-            // hotKeyBox1
-            // 
-            this.hotKeyBox1.HotKey = ((dotSwitcher.Data.KeyboardEventArgs)(resources.GetObject("hotKeyBox1.HotKey")));
-            this.hotKeyBox1.Location = new System.Drawing.Point(711, 537);
-            this.hotKeyBox1.Margin = new System.Windows.Forms.Padding(6);
-            this.hotKeyBox1.Name = "hotKeyBox1";
-            this.hotKeyBox1.Size = new System.Drawing.Size(417, 29);
-            this.hotKeyBox1.TabIndex = 32;
             // 
             // checkBoxSmartSelection
             // 
@@ -261,16 +254,12 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 24F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.buttonCancelSettings;
-            this.ClientSize = new System.Drawing.Size(1397, 827);
+            this.ClientSize = new System.Drawing.Size(683, 394);
             this.Controls.Add(this.checkBoxSmartSelection);
-            this.Controls.Add(this.hotKeyBox1);
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.buttonGithub);
-            this.Controls.Add(this.textBoxSwitchLayoutHotkey);
             this.Controls.Add(this.label3);
-            this.Controls.Add(this.textBoxSwitchHotkey);
             this.Controls.Add(this.textBoxDelay);
-            this.Controls.Add(this.textBoxConvertHotkey);
             this.Controls.Add(this.checkBoxTrayIcon);
             this.Controls.Add(this.checkBoxAutorun);
             this.Controls.Add(this.buttonExit);
@@ -309,7 +298,6 @@
         private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.TextBox textBoxSwitchHotkey;
         private System.Windows.Forms.TextBox textBoxConvertHotkey;
-        private HotKeyBox hotKeyBox1;
         private System.Windows.Forms.CheckBox checkBoxSmartSelection;
     }
 }
