@@ -265,7 +265,9 @@
             this.Controls.Add(this.buttonExit);
             this.Controls.Add(this.buttonSaveSettings);
             this.Controls.Add(this.buttonCancelSettings);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(6);
             this.Name = "SettingsForm";
