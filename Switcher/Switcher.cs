@@ -38,6 +38,8 @@ namespace dotSwitcher.Switcher
         private MouseHook mouseHook;
         private ISettings settings;
         private bool readyToSwitch;
+        private const int ClipboardWaitTimeoutMs = 500;
+        private const int ClipboardPollIntervalMs = 10;
         public SwitcherCore(ISettings settings)
         {
             this.settings = settings;
@@ -161,6 +163,8 @@ namespace dotSwitcher.Switcher
             if (evtData.Equals(settings.ConvertSelectionHotkey))
             {
                 RunAfterHook(ConvertSelection);
+                evtData.Handled = true;
+                return;
             }
 
             if (this.HaveTrackingKeys(evtData))
@@ -227,27 +231,45 @@ namespace dotSwitcher.Switcher
         }
         #endregion
 
-        private Task ConvertSelection()
+        private async Task ConvertSelection()
         {
+            var sourceLayout = LowLevelAdapter.GetCurrentLayout();
+            LowLevelAdapter.ReleasePressedFnKeys();
             LowLevelAdapter.BackupClipboard();
+            var clipboardVersion = LowLevelAdapter.GetClipboardVersion();
             LowLevelAdapter.SendCopy();
+            if (!await WaitForClipboardChange(clipboardVersion))
+            {
+                return;
+            }
             var selection = Clipboard.GetText();
             LowLevelAdapter.RestoreClipboard();
             if (String.IsNullOrEmpty(selection))
             {
-                return Task.CompletedTask;
+                return;
             }
 
-            LowLevelAdapter.ReleasePressedFnKeys();
-
-            var keys = new List<Keys>(selection.Length);
-            for(var i = 0; i < selection.Length; i++)
-            {
-                keys.Add(LowLevelAdapter.ToKey(selection[i]));
-            }
+            var keys = selection
+                .Select(ch => LowLevelAdapter.ToKey(ch, sourceLayout))
+                .Where(key => key != Keys.None)
+                .ToList();
             LowLevelAdapter.SetNextKeyboardLayout();
-            LowLevelAdapter.SendKeyPresses(keys.Where(key => key != Keys.None));
-            return Task.CompletedTask;
+            await Task.Delay(settings.SwitchDelay);
+            LowLevelAdapter.SendKeyPresses(new[] { Keys.Delete }.Concat(keys));
+        }
+
+        private static async Task<bool> WaitForClipboardChange(uint previousVersion)
+        {
+            var deadline = DateTime.UtcNow.AddMilliseconds(ClipboardWaitTimeoutMs);
+            while (LowLevelAdapter.GetClipboardVersion() == previousVersion)
+            {
+                if (DateTime.UtcNow >= deadline)
+                {
+                    return false;
+                }
+                await Task.Delay(ClipboardPollIntervalMs);
+            }
+            return true;
         }
         private void SwitchLayout()
         {

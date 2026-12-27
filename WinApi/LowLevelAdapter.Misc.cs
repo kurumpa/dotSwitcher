@@ -67,6 +67,8 @@ namespace dotSwitcher.WinApi
         public static extern uint RegisterWindowMessage(string message);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern short VkKeyScanEx(char ch, IntPtr dwhkl);
+        [DllImport("user32.dll")]
+        private static extern uint GetClipboardSequenceNumber();
         #endregion
 
         public static uint WM_SHOW_SETTINGS = RegisterWindowMessage("WM_SHOW_SETTINGS");

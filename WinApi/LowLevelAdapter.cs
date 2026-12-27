@@ -163,10 +163,13 @@ namespace dotSwitcher.WinApi
         //static IDataObject lDataObject = null;
         //static string[] lFormats = new string[] {};
 
-        public static Keys ToKey(char ch)
+        public static uint GetClipboardVersion()
         {
-            var layout = GetCurrentLayout();
+            return GetClipboardSequenceNumber();
+        }
 
+        public static Keys ToKey(char ch, IntPtr layout)
+        {
             short keyNumber = VkKeyScanEx(ch, layout);
             if (keyNumber == -1)
             {
