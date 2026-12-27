@@ -76,7 +76,7 @@
             // 
             // buttonExit
             // 
-            this.buttonExit.Location = new System.Drawing.Point(61, 330);
+            this.buttonExit.Location = new System.Drawing.Point(22, 330);
             this.buttonExit.Margin = new System.Windows.Forms.Padding(6);
             this.buttonExit.Name = "buttonExit";
             this.buttonExit.Size = new System.Drawing.Size(138, 42);
